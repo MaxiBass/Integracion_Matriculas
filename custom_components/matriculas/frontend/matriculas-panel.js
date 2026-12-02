@@ -109,6 +109,24 @@ export function ordenar(fichas, criterio = "nombre") {
   return copia.sort(porNombre);
 }
 
+export const VISTAS = {
+  todas: "Todas",
+  nunca: "Nunca vistas",
+  antiguas: "Sin ver en 60 días",
+};
+export const DIAS_SIN_VER = 60;
+
+// Para repasar las que quizá sobran: las que Frigate no ha leído nunca, o
+// no ha leído en los últimos DIAS_SIN_VER días (las nunca vistas incluidas).
+export function filtrarVistas(fichas, modo = "todas", ahora = new Date()) {
+  if (modo === "nunca") return fichas.filter((f) => !f.vista?.ultima);
+  if (modo === "antiguas") {
+    const limite = new Date(ahora.getTime() - DIAS_SIN_VER * 86400e3).toISOString();
+    return fichas.filter((f) => !f.vista?.ultima || new Date(f.vista.ultima).toISOString() < limite);
+  }
+  return fichas;
+}
+
 // Lo más reciente arriba, según un campo con fecha ISO en UTC (se comparan
 // como texto). Sin fecha, al final; a igualdad, por matrícula.
 export function recientesPrimero(lista, campo) {
@@ -380,6 +398,7 @@ export class MatriculasPanel extends Base {
     this._pestana = "registradas";
     this._busqueda = "";
     this._orden = "ultima";
+    this._vistas = "todas";
     this._dialogo = null;
     this._desuscribir = null;
     this._narrow = false;
@@ -467,6 +486,9 @@ export class MatriculasPanel extends Base {
               .map(([k, v]) => `<option value="${k}"${k === this._orden ? " selected" : ""}>${esc(v)}</option>`)
               .join("")}
           </select>
+          <select id="vistas" aria-label="Mostrar">
+            ${Object.entries(VISTAS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}
+          </select>
           <button class="boton principal" data-accion="nueva">${icono("mas")}Añadir</button>
         </div>
         <div class="lista" aria-live="polite"></div>
@@ -483,6 +505,10 @@ export class MatriculasPanel extends Base {
     });
     raiz.querySelector("#orden").addEventListener("change", (e) => {
       this._orden = e.target.value;
+      this._pintarLista();
+    });
+    raiz.querySelector("#vistas").addEventListener("change", (e) => {
+      this._vistas = e.target.value;
       this._pintarLista();
     });
     raiz.addEventListener("click", (e) => this._alPulsar(e));
@@ -540,6 +566,7 @@ export class MatriculasPanel extends Base {
       .join("");
     const registradas = this._pestana === "registradas";
     this.shadowRoot.querySelector("#orden").hidden = !registradas;
+    this.shadowRoot.querySelector("#vistas").hidden = !registradas;
   }
 
   _pintarLista() {
@@ -583,9 +610,19 @@ export class MatriculasPanel extends Base {
 
   _htmlRegistradas() {
     const hoy = hoyIso();
-    const fichas = ordenar(filtrar(this._datos.matriculas, this._busqueda), this._orden);
+    const fichas = ordenar(
+      filtrarVistas(filtrar(this._datos.matriculas, this._busqueda), this._vistas),
+      this._orden
+    );
     const aRevisar = new Set((this._datos.sugerencias ?? []).flatMap((s) => [s.matricula, s.otra].filter(Boolean)));
     if (!fichas.length) {
+      if (this._vistas !== "todas" && this._datos.matriculas.length) {
+        return this._vacio(
+          this._vistas === "nunca"
+            ? "Todas las que buscas se han visto alguna vez."
+            : `Todas las que buscas se han visto en los últimos ${DIAS_SIN_VER} días.`
+        );
+      }
       return this._vacio(
         this._busqueda ? "Ninguna matrícula coincide con la búsqueda." : "Todavía no hay matrículas registradas."
       );

@@ -214,6 +214,10 @@ estable.
   diseño propio (una matrícula europea con texto inventado dentro de las
   esquinas de un visor), dibujado con `docs/icono/generar.py` (Pillow, que ya
   trae HA). Sirve igual en tema oscuro: sin `dark_icon.png`, HA usa este.
+- **Filtro «Nunca vistas» / «Sin ver en 60 días»** en Registradas (v0.3.4):
+  el 03/12/2026, 26 de las 45 registradas no se habían leído ni una vez en
+  diez semanas. Solo enseña; borrar o caducar lo decide la persona. El sensor
+  lleva además el atributo `desconocidas`, para avisos o paneles.
 
 Probado con `tests/panel_demo.html` en escritorio y móvil (375 px), en tema
 claro y oscuro. Dos fallos encontrados así: la foto grande del diálogo se

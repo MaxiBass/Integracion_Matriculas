@@ -526,6 +526,10 @@ async def _recorrido(directorio: Path) -> None:
         comprobar([e["id"] for e in avisos_ev] == [ident], "lanza matriculas_sugerencia una vez")
         comprobar(hass.states.get("sensor.matriculas_registradas").attributes.get("sugerencias") == 1,
                   "el sensor cuenta las sugerencias")
+        _sensor = hass.states.get("sensor.matriculas_registradas")
+        _esperadas = sum(m not in almacen.matriculas and m not in almacen.ignoradas for m in almacen.vistas)
+        comprobar(_esperadas >= 1 and _sensor.attributes.get("desconocidas") == _esperadas,
+                  f"el sensor cuenta las desconocidas que esperan en el panel ({_sensor.attributes.get('desconocidas')})")
         lpr("4680DFH", 0.9, id_="primo-2")
         await asyncio.sleep(0.15)
         await hass.async_block_till_done()

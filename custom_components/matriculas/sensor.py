@@ -53,6 +53,11 @@ class SensorRegistradas(EntidadMatriculas, SensorEntity):
         hoy = dt_util.now().date()
         return {
             "ignoradas": len(self._almacen.ignoradas),
+            # Las que esperan en la pestaña Desconocidas del panel.
+            "desconocidas": sum(
+                m not in self._almacen.matriculas and m not in self._almacen.ignoradas
+                for m in self._almacen.vistas
+            ),
             "sugerencias": len(self._almacen.sugerencias),
             "caducadas": sum(
                 caducada(d, hoy) for d in self._almacen.matriculas.values()

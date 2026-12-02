@@ -49,6 +49,16 @@ comprobar(
   "ordenar por más vistas"
 );
 comprobar(fichas[0].matricula === "1234BCD", "ordenar no modifica la lista original");
+const ahoraVistas = new Date("2026-12-01T00:00:00Z");
+const conAntigua = [...fichas, { matricula: "3456BMX", nombre: "Viejo", vista: { ultima: "2026-09-01T10:00:00+00:00", veces: 2 } },
+  { matricula: "7777NBV", nombre: "Reciente", vista: { ultima: "2026-11-30T23:30:00+02:00", veces: 1 } }];
+comprobar(igual(p.filtrarVistas(conAntigua, "todas", ahoraVistas).length, 5), "filtro de vistas: «Todas» no quita nada");
+comprobar(igual(p.filtrarVistas(conAntigua, "nunca", ahoraVistas).map((f) => f.matricula), ["9012JKL"]), "«Nunca vistas»: solo las que no tienen detecciones");
+comprobar(
+  igual(p.filtrarVistas(conAntigua, "antiguas", ahoraVistas).map((f) => f.matricula), ["1234BCD", "5678FGH", "9012JKL", "3456BMX"]),
+  "«Sin ver en 60 días»: las antiguas y las nunca vistas, no la reciente (aunque venga con otro huso)"
+);
+comprobar(new p.MatriculasPanel()._vistas === "todas", "registradas: por defecto se muestran todas");
 comprobar(new p.MatriculasPanel()._orden === "ultima", "registradas: por defecto, la última visita arriba");
 
 // Lo que llega del servidor (desconocidas de más a menos vistas, ignoradas

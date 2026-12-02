@@ -42,6 +42,7 @@ usuarios. En todas las pestañas sale arriba lo más reciente:
 
 - **Registradas**: búsqueda por matrícula o nombre (sin importar tildes),
   orden por última visita (el de partida), nombre, veces vista o matrícula,
+  filtro para repasar las nunca vistas o las que llevan 60 días sin verse,
   y un diálogo para añadir, editar (también cambiar la matrícula), poner
   caducidad o eliminar.
 - **Desconocidas**: las que ha leído Frigate y no están registradas, la vista
@@ -152,7 +153,8 @@ administradores, porque con `reemplazar` puede vaciar el registro.
 ## Entidades
 
 - `sensor.matriculas_registradas`: número de matrículas, con las ignoradas,
-  caducadas y sugerencias pendientes como atributos.
+  desconocidas (las que esperan en el panel), caducadas y sugerencias
+  pendientes como atributos.
 - `event.matriculas_deteccion`: cada detección, para el historial y el
   diario.
 
